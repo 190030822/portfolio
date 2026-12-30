@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: portfolio-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: PORTFOLIO_ADMIN_USERNAME
+        sync: false
+      - key: PORTFOLIO_ADMIN_PASSWORD
+        sync: false
+      - key: PORTFOLIO_FRONTEND_ORIGINS
+        value: https://portfolio-frontend.onrender.com
+      - key: PORTFOLIO_SEED_ENABLED
+        value: "false"
+  - type: web
+    name: portfolio-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: portfolio-api
+          property: host
